@@ -1,0 +1,46 @@
+name: Build Northwood
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unzip the kit
+        run: |
+          ls -la
+          mkdir kit
+          unzip -q ./*.zip -d kit
+          ls -la kit
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.1.1"
+
+      - name: Build Northwood
+        working-directory: kit
+        run: gradle build --stacktrace --no-daemon
+
+      - name: Upload the jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: northwood-jar
+          path: kit/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
